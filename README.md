@@ -2,7 +2,7 @@
 
 **Deploy to MolnOS in one step. Apply your `molnos.json` — sites, functions, schemas, everything declared in the file — with `molnos iac apply`.**
 
-Runs the [molnos CLI](https://github.com/molnoscloud/molnos-cli) under the hood. Adds machine-readable output, correct handling of partial failures, and least-surprise defaults for CI.
+Runs the [molnos CLI](https://docs.molnos.cloud/guides/iac/) under the hood. Adds machine-readable output, correct handling of partial failures, and least-surprise defaults for CI.
 
 > [!NOTE]
 > You need a `molnos.json` in the repository, and a MolnOS instance the runner can reach (not `localhost:3000`, unless you're on a self-hosted runner in the same network). It deploys everything declared in the file — a file with only a `sites` entry deploys only the site. And `molnos iac apply` can answer `207` while the CLI still exits `0`; this action inspects the payload and fails the job if the payload reports `success: false` (see [Partial failures](#partial-failures)).
