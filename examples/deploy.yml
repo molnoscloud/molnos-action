@@ -20,7 +20,7 @@ jobs:
 
       - name: Deploy to MolnOS
         id: deploy
-        uses: molnoscloud/molnos-action@v1
+        uses: molnoscloud/molnos-action@v0
         with:
           api-url: https://core.example.com
           service-account-key: ${{ secrets.MOLNOS_SERVICE_ACCOUNT_KEY }}
