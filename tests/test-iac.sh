@@ -26,6 +26,7 @@ printf '%s\n' "$*" > "$STUB_LOG.args"
   printf 'MOLNOS_API_URL=%s\n' "${MOLNOS_API_URL:-}"
   printf 'MOLNOS_SERVICE_ACCOUNT_KEY=%s\n' "${MOLNOS_SERVICE_ACCOUNT_KEY:-}"
   printf 'MOLNOS_TOKEN=%s\n' "${MOLNOS_TOKEN:-}"
+  printf 'MOLNOS_LANE=%s\n' "${MOLNOS_LANE:-}"
 } > "$STUB_LOG.env"
 if [ -n "$STUB_STDOUT" ]; then printf '%s\n' "$STUB_STDOUT"; fi
 printf '%s' "$STUB_STDERR" >&2
@@ -161,6 +162,36 @@ run_iac COMMAND=validate FILE=molnos.json WORKING_DIR="$CASE_DIR" \
         STUB_STDOUT='{"valid":true}' STUB_STDERR='' STUB_EXIT=0 >/dev/null 2>&1
 check 'validate with api-url exits 0' 0 "$?"
 expect_grep 'api-url exported' 'MOLNOS_API_URL=https://core.example.com' "$LOG.env"
+teardown
+
+# ── 11. lane defaults to mikro and is exported as MOLNOS_LANE ─────────────────
+setup
+env PATH="$STUB_BIN:/usr/bin:/bin" STUB_LOG="$LOG" \
+    GITHUB_OUTPUT="$GITHUB_OUTPUT" RUNNER_TEMP="$CASE_DIR" \
+    COMMAND=validate-local FILE=molnos.json WORKING_DIR="$CASE_DIR" \
+    STUB_STDOUT='{"valid":true}' STUB_STDERR='' STUB_EXIT=0 \
+    sh "$ROOT/scripts/iac.sh" >/dev/null 2>&1
+check 'default lane exits 0' 0 "$?"
+expect_grep 'default lane is mikro' 'MOLNOS_LANE=mikro' "$LOG.env"
+expect_grep 'lane output written' 'lane=mikro' "$GITHUB_OUTPUT"
+teardown
+
+# ── 12. node lane is accepted and exported ────────────────────────────────────
+setup
+run_iac COMMAND=validate-local FILE=molnos.json WORKING_DIR="$CASE_DIR" LANE=node \
+        STUB_STDOUT='{"valid":true}' STUB_STDERR='' STUB_EXIT=0 >/dev/null 2>&1
+check 'node lane exits 0' 0 "$?"
+expect_grep 'node lane exported' 'MOLNOS_LANE=node' "$LOG.env"
+expect_grep 'node lane output' 'lane=node' "$GITHUB_OUTPUT"
+teardown
+
+# ── 13. unknown lane rejected ─────────────────────────────────────────────────
+setup
+run_iac COMMAND=validate-local FILE=molnos.json WORKING_DIR="$CASE_DIR" LANE=bogus \
+        STUB_STDOUT='' STUB_STDERR='' STUB_EXIT=0 >/dev/null 2>&1
+check 'unknown lane exits 1' 1 "$?"
+[ ! -f "$LOG.args" ] && expect_no_file 'CLI not invoked for unknown lane' "$LOG.args"
+expect_grep 'unknown lane sets success=false' 'success=false' "$GITHUB_OUTPUT"
 teardown
 
 if [ "$FAILURES" -gt 0 ]; then

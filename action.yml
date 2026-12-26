@@ -35,6 +35,10 @@ inputs:
     description: "Apply only: delete resources tracked in the context that are NOT present in the IaC file (molnos iac apply --prune). 'true' or 'false'."
     required: false
     default: 'false'
+  lane:
+    description: "Which MolnOS lane your instance runs on: 'mikro' (default) or 'node'. Exposed for clarity and consistency with MolnOS's own runtime terminology — installation and the deploy itself are identical either way (the lane is a property of the machine booting Core, not of the deploy). Exported to the CLI as MOLNOS_LANE."
+    required: false
+    default: 'mikro'
   install-method:
     description: "How to install the molnos CLI: 'script' (default; download from releases.molnos.cloud) or 'npm' (npm install -g molnos; supports cli-version pinning; note some Node managers such as Volta hijack global installs, so 'script' is the dependable default)."
     required: false
@@ -55,6 +59,9 @@ outputs:
   result:
     description: 'The raw JSON payload the CLI printed (compact). Inspect per-resource errors under .errors / .results for apply.'
     value: ${{ steps.iac.outputs.result }}
+  lane:
+    description: "The lane this run targeted ('mikro' or 'node'). Informational — the deploy is identical either way."
+    value: ${{ steps.iac.outputs.lane }}
 
 runs:
   using: 'composite'
@@ -78,4 +85,5 @@ runs:
         API_URL: ${{ inputs.api-url }}
         SERVICE_ACCOUNT_KEY: ${{ inputs.service-account-key }}
         TOKEN: ${{ inputs.token }}
+        LANE: ${{ inputs.lane }}
       run: "$GITHUB_ACTION_PATH/scripts/iac.sh"

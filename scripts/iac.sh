@@ -9,13 +9,15 @@
 #   API_URL             optional; exported as MOLNOS_API_URL
 #   SERVICE_ACCOUNT_KEY optional; exported as MOLNOS_SERVICE_ACCOUNT_KEY
 #   TOKEN               optional; exported as MOLNOS_TOKEN
-# Outputs (GITHUB_OUTPUT): success (true|false), result (compact JSON payload)
+#   LANE                mikro (default) | node — informational target lane;
+#                       exported as MOLNOS_LANE (identical deploy either way)
+# Outputs (GITHUB_OUTPUT): success (true|false), result (compact JSON payload), lane
 set -u
 
 fail_early() {
   printf '::error::%s\n' "$1"
   if [ -n "${GITHUB_OUTPUT:-}" ]; then
-    printf 'success=false\nresult=\n' >> "$GITHUB_OUTPUT"
+    printf 'success=false\nresult=\nlane=%s\n' "${lane:-}" >> "$GITHUB_OUTPUT"
   fi
   exit 1
 }
@@ -29,6 +31,14 @@ case "$command" in
   apply|diff|validate|validate-local) ;;
   *) fail_early "Unknown command: '$command' (expected apply|diff|validate|validate-local)" ;;
 esac
+
+lane="${LANE:-mikro}"
+case "$lane" in
+  mikro|node) ;;
+  *) fail_early "Unknown lane: '$lane' (expected mikro|node)" ;;
+esac
+export MOLNOS_LANE="$lane"
+printf 'Target lane: %s (informational — the deploy is identical either way)\n' "$lane"
 
 if [ "$prune" = 'true' ] && [ "$command" != 'apply' ]; then
   fail_early "prune: 'true' is only valid with command: apply"
@@ -90,6 +100,7 @@ if [ "$rc" -ne 0 ]; then
     {
       printf 'success=false\n'
       printf 'result=%s\n' "${result:-}"
+      printf 'lane=%s\n' "$lane"
     } >> "$GITHUB_OUTPUT"
   fi
   exit "$rc"
@@ -111,6 +122,7 @@ if [ -n "${GITHUB_OUTPUT:-}" ]; then
   {
     printf 'success=%s\n' "$success"
     printf 'result=%s\n' "$(jq -c . "$out" 2>/dev/null || printf '')"
+    printf 'lane=%s\n' "$lane"
   } >> "$GITHUB_OUTPUT"
 fi
 

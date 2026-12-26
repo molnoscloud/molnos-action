@@ -80,6 +80,10 @@ Site source directories are inlined by the CLI at apply time (dot-directories li
 
 ## Optional input arguments
 
+### `lane`
+
+`mikro` (default) or `node` — which MolnOS lane your instance runs on, exposed for clarity and consistency with MolnOS's own runtime terminology. Installation and the deploy itself are **identical either way**: the lane is a property of the machine booting Core, not of the deploy path, and the same bits are sent to your instance either way. Exported to the CLI as `MOLNOS_LANE`. Mikro is the recommended lane everywhere by default.
+
 ### `command`
 
 What to run. One of `apply` (default), `diff`, `validate`, `validate-local`. `apply` applies the configuration, `diff` previews it without applying, `validate` validates server-side, `validate-local` validates against the published JSON Schema plus source-existence checks without credentials (see the caveat in "Setup and usage" — the first run still fetches the schema once over the network).
@@ -129,6 +133,10 @@ script only: expected SHA-256 of the downloaded CLI. releases.molnos.cloud does 
 ### `result`
 
 The raw JSON payload the CLI printed (compact), e.g. `{"success":true,"results":[...]}`. Handy for inspecting per-resource outcomes.
+
+### `lane`
+
+The lane this run targeted (`mikro` or `node`). Informational — the deploy is identical either way.
 
 ## Partial failures
 
