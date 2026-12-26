@@ -7,8 +7,7 @@ Runs the [molnos CLI](https://github.com/molnoscloud/molnos-cli) under the hood.
 > [!NOTE]
 > You need a `molnos.json` in the repository, and a MolnOS instance the runner can reach (not `localhost:3000`, unless you're on a self-hosted runner in the same network). It deploys everything declared in the file — a file with only a `sites` entry deploys only the site. And `molnos iac apply` can answer `207` while the CLI still exits `0`; this action inspects the payload and fails the job if the payload reports `success: false` (see [Partial failures](#partial-failures)).
 
-> [!NOTE]
-> Functional and tested, but not yet on the GitHub Marketplace. Reference it by repository and tag or SHA until it is.
+Available on the [GitHub Marketplace](https://github.com/marketplace/actions/deploy-to-molnos).
 
 ## Setup and usage
 
