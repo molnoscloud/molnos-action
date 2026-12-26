@@ -44,6 +44,7 @@ curl -X POST https://core.example.com/identity/service-accounts -H "Authorizatio
   "description": "GitHub Actions deploy",
   "roles": ["deploy-agent"]
 }'
+```
 
 The response contains the `apiKey` **once**. Save it as `MOLNOS_SERVICE_ACCOUNT_KEY` in your repository secrets. Extend the role with the permissions your `molnos.json` needs — one create permission per resource family you deploy.
 
@@ -105,7 +106,7 @@ Source directories are inlined by the CLI at apply time. Dot-directories like `.
 
 ### `lane`
 
-`mikro` (default) or `node` — which lane your MolnOS runs on. mikro is the minimal runtime; node is the full-compatibility lane. Pick for how Core runs; the deploy itself doesn't care. See [Node.js vs Mikro](https://docs.molnos.cloud/learn/node-vs-mikro) for the trade-offs. Exported as `MOLNOS_LANE`.
+`mikro` (default) or `node` — which lane your MolnOS runs on. mikro is the minimal runtime; node is the full-compatibility lane. Pick for how Core runs. See [Node.js vs Mikro](https://docs.molnos.cloud/learn/node-vs-mikro) for the trade-offs. Exported as `MOLNOS_LANE`.
 
 ### `command`
 
