@@ -190,4 +190,4 @@ shellcheck --shell=sh scripts/*.sh tests/*.sh
 
 ## License
 
-MolnOS License — proprietary, but free to use for any purpose including production and commercial use. See [LICENSE](./LICENSE) and <https://molnos.cloud/agreement>.
+MIT — see [LICENSE](./LICENSE). Copyright (c) 2026 Mikael Vesavuori.
