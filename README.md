@@ -28,7 +28,7 @@ molnos service-accounts create ci-deploy "GitHub Actions deploy" deploy-agent
 
 The response contains the `apiKey` **once** — save it as `MOLNOS_SERVICE_ACCOUNT_KEY` in your repository secrets. Extend the role with the permissions your `molnos.json` needs (for example create permissions for each resource family you deploy).
 
-A hot tip is to run `command: validate-local` on pull requests — it validates the file offline against the published JSON Schema plus source-existence checks, needs no credentials, and cannot touch your instance.
+A hot tip is to run `command: validate-local` on pull requests — it needs no credentials and cannot touch your instance. One nuance: despite the name, "local" isn't fully offline on the first run. The CLI fetches the published JSON Schema (`https://schemas.molnos.cloud/schema-iac-v2.json`) once, caches it at `~/.molnos/cache/schema-iac-v2.json`, and falls back to the cache if the fetch fails — so on a network-restricted runner the first validation can fail unless the schema is pre-seeded or a previous run cached it. Everything after the fetch is fully offline.
 
 Minimal use-case where you want to just deploy on every push to main:
 
@@ -82,7 +82,7 @@ Site source directories are inlined by the CLI at apply time (dot-directories li
 
 ### `command`
 
-What to run. One of `apply` (default), `diff`, `validate`, `validate-local`. `apply` applies the configuration, `diff` previews it without applying, `validate` validates server-side, `validate-local` validates offline against the published JSON Schema (no credentials).
+What to run. One of `apply` (default), `diff`, `validate`, `validate-local`. `apply` applies the configuration, `diff` previews it without applying, `validate` validates server-side, `validate-local` validates against the published JSON Schema plus source-existence checks without credentials (see the caveat in "Setup and usage" — the first run still fetches the schema once over the network).
 
 ### `file`
 
