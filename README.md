@@ -78,7 +78,7 @@ jobs:
         run: npm ci && npm run build   # whatever produces your dist/
 
       - name: Deploy to MolnOS
-        uses: molnoscloud/molnos-action@v0
+        uses: molnoscloud/molnos-action@v1
         with:
           api-url: https://core.example.com
           service-account-key: ${{ secrets.MOLNOS_SERVICE_ACCOUNT_KEY }}
@@ -196,7 +196,7 @@ jobs:
 
       - name: Validate IaC on PRs
         if: github.event_name == 'pull_request'
-        uses: molnoscloud/molnos-action@v0
+        uses: molnoscloud/molnos-action@v1
         with:
           command: validate-local
 
@@ -206,7 +206,7 @@ jobs:
 
       - name: Deploy
         if: github.ref == 'refs/heads/main'
-        uses: molnoscloud/molnos-action@v0
+        uses: molnoscloud/molnos-action@v1
         with:
           api-url: https://core.example.com
           service-account-key: ${{ secrets.MOLNOS_SERVICE_ACCOUNT_KEY }}
