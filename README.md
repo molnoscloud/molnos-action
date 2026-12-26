@@ -110,7 +110,7 @@ If `'true'`, appends `--prune` to `apply`: resources tracked in the context but 
 
 ### `install-method`
 
-How to install the molnos CLI: `npm` (default, via `npm install -g molnos`) or `script` (download the latest CLI from releases.molnos.cloud). Note there is **no `molnos-cli` package** on the public registry — the CLI ships inside the `molnos` package (its bundled `bin/molnos` is the same byte-for-byte CLI as releases.molnos.cloud), and the package version is the release-bundle version, not the CLI's own version (e.g. `molnos@2.8.1` bundles CLI v2.0.23).
+How to install the molnos CLI: `script` (default; download the CLI directly from releases.molnos.cloud — dependable everywhere) or `npm` (`npm install -g molnos`; lets you pin `cli-version`, but note that Node managers such as Volta can hijack global installs, so this is best-effort). Note there is **no `molnos-cli` package** on the public registry — the CLI ships inside the `molnos` package (its bundled `bin/molnos` is the same byte-for-byte CLI as releases.molnos.cloud), and the package version is the release-bundle version, not the CLI's own version (e.g. `molnos@2.8.1` bundles CLI v2.0.23).
 
 ### `cli-version`
 

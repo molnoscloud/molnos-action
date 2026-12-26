@@ -36,9 +36,9 @@ inputs:
     required: false
     default: 'false'
   install-method:
-    description: "How to install the molnos CLI: 'npm' (npm install -g molnos, default, supports cli-version) or 'script' (downloads the latest CLI from releases.molnos.cloud)."
+    description: "How to install the molnos CLI: 'script' (default; download from releases.molnos.cloud) or 'npm' (npm install -g molnos; supports cli-version pinning; note some Node managers such as Volta hijack global installs, so 'script' is the dependable default)."
     required: false
-    default: 'npm'
+    default: 'script'
   cli-version:
     description: "npm: version of the 'molnos' package to install (it bundles the CLI), e.g. '2.8.1' or 'latest'. Note the npm package version is not the CLI's own version — 'script' always installs the latest CLI. Ignored when install-method is 'script'."
     required: false
