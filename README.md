@@ -105,7 +105,7 @@ Source directories are inlined by the CLI at apply time. Dot-directories like `.
 
 ### `lane`
 
-`mikro` (default) or `node` — which runtime executes your MolnOS Core. The deploy bits are the same either way; what differs is how Core runs. **mikro** is the minimal lane: a ~1.5 MB runtime, no Node.js required, one process, boots in milliseconds, smallest possible footprint — the natural fit for small machines, edge and sovereign deployments. **node** is the full-compatibility lane: Node.js 26+, capabilities isolated as supervised child processes, V8's memory shaping, every platform Node runs on, and the ecosystem tooling (profilers, `--inspect`). Pick mikro for least machinery, node for maximum compatibility. See [Node.js vs Mikro](https://docs.molnos.cloud/learn/node-vs-mikro) for the full trade-offs. Exported as `MOLNOS_LANE`.
+`mikro` (default) or `node` — which lane your MolnOS runs on. mikro is the minimal runtime; node is the full-compatibility lane. Pick for how Core runs; the deploy itself doesn't care. See [Node.js vs Mikro](https://docs.molnos.cloud/learn/node-vs-mikro) for the trade-offs. Exported as `MOLNOS_LANE`.
 
 ### `command`
 
@@ -161,7 +161,7 @@ The raw JSON payload the CLI printed (compact), e.g. `{"success":true,"results":
 
 ### `lane`
 
-The lane this run targeted (`mikro` or `node`). Informational; installation and the deploy are lane-agnostic. The lane is how Core runs — pick `mikro` for least machinery, `node` for full Node.js compatibility.
+The lane this run targeted (`mikro` or `node`).
 
 ## Partial failures
 

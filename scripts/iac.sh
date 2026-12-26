@@ -38,7 +38,7 @@ case "$lane" in
   *) fail_early "Unknown lane: '$lane' (expected mikro|node)" ;;
 esac
 export MOLNOS_LANE="$lane"
-printf 'Target lane: %s (mikro = minimal runtime, node = full Node.js compatibility; the deploy is the same either way)\n' "$lane"
+printf 'Target lane: %s\n' "$lane"
 
 if [ "$prune" = 'true' ] && [ "$command" != 'apply' ]; then
   fail_early "prune: 'true' is only valid with command: apply"
