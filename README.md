@@ -12,9 +12,10 @@ Runs the [molnos CLI](https://github.com/molnoscloud/molnos-cli) under the hood.
 
 ## Setup and usage
 
-Create a service account on your MolnOS instance, then store its key as a secret:
+Create a service account on your MolnOS instance, then store its key as a secret. Do it however you like — in the Console (**Identity & Access** → service accounts), on the API, or with the CLI:
 
 ```bash
+# CLI
 molnos roles create '{
   "roleId": "deploy-agent",
   "name": "Deploy Agent",
@@ -26,7 +27,23 @@ molnos roles create '{
   ]
 }'
 molnos service-accounts create ci-deploy "GitHub Actions deploy" deploy-agent
-```
+
+# Or straight on the API
+curl -X POST https://core.example.com/identity/roles -H "Authorization: Bearer $MOLNOS_TOKEN" -H 'Content-Type: application/json' -d '{
+  "roleId": "deploy-agent",
+  "name": "Deploy Agent",
+  "description": "IaC apply",
+  "permissions": [
+    "iac.config.get", "iac.config.create",
+    "contexts.context.create", "contexts.context.get",
+    "contexts.context.delete", "contexts.context.delete-resources"
+  ]
+}'
+curl -X POST https://core.example.com/identity/service-accounts -H "Authorization: Bearer $MOLNOS_TOKEN" -H 'Content-Type: application/json' -d '{
+  "name": "ci-deploy",
+  "description": "GitHub Actions deploy",
+  "roles": ["deploy-agent"]
+}'
 
 The response contains the `apiKey` **once**. Save it as `MOLNOS_SERVICE_ACCOUNT_KEY` in your repository secrets. Extend the role with the permissions your `molnos.json` needs — one create permission per resource family you deploy.
 
