@@ -36,7 +36,7 @@ inputs:
     required: false
     default: 'false'
   lane:
-    description: "Which MolnOS lane your instance runs on: 'mikro' (default) or 'node'. Exposed for clarity and consistency with MolnOS's own runtime terminology — installation and the deploy itself are identical either way (the lane is a property of the machine booting Core, not of the deploy). Exported to the CLI as MOLNOS_LANE."
+    description: "Which MolnOS lane your instance runs on: 'mikro' (default, minimal runtime) or 'node' (full Node.js compatibility). The lane is a property of the machine booting Core, not of the deploy — the same bits are sent either way; installation is identical for both lanes. Exported to the CLI as MOLNOS_LANE."
     required: false
     default: 'mikro'
   install-method:
@@ -60,7 +60,7 @@ outputs:
     description: 'The raw JSON payload the CLI printed (compact). Inspect per-resource errors under .errors / .results for apply.'
     value: ${{ steps.iac.outputs.result }}
   lane:
-    description: "The lane this run targeted ('mikro' or 'node'). Informational — the deploy is identical either way."
+    description: "The lane this run targeted ('mikro' or 'node'). Informational; installation and the deploy are lane-agnostic."
     value: ${{ steps.iac.outputs.lane }}
 
 runs:

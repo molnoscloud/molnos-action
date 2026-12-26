@@ -9,8 +9,8 @@
 #   API_URL             optional; exported as MOLNOS_API_URL
 #   SERVICE_ACCOUNT_KEY optional; exported as MOLNOS_SERVICE_ACCOUNT_KEY
 #   TOKEN               optional; exported as MOLNOS_TOKEN
-#   LANE                mikro (default) | node — informational target lane;
-#                       exported as MOLNOS_LANE (identical deploy either way)
+#   LANE                mikro (default) | node — which lane your instance runs on;
+#                       exported as MOLNOS_LANE
 # Outputs (GITHUB_OUTPUT): success (true|false), result (compact JSON payload), lane
 set -u
 
@@ -38,7 +38,7 @@ case "$lane" in
   *) fail_early "Unknown lane: '$lane' (expected mikro|node)" ;;
 esac
 export MOLNOS_LANE="$lane"
-printf 'Target lane: %s (informational — the deploy is identical either way)\n' "$lane"
+printf 'Target lane: %s (mikro = minimal runtime, node = full Node.js compatibility; the deploy is the same either way)\n' "$lane"
 
 if [ "$prune" = 'true' ] && [ "$command" != 'apply' ]; then
   fail_early "prune: 'true' is only valid with command: apply"
