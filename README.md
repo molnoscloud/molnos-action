@@ -220,7 +220,10 @@ The action is a composite of dependency-free POSIX `sh` scripts. The runner need
 shellcheck --shell=sh scripts/*.sh tests/*.sh
 ./tests/test-iac.sh       # offline; stubs the molnos CLI
 ./tests/test-install.sh   # offline; stubs npm/curl for the install paths
+./tests/e2e-live.sh       # live; boots an isolated Core + SMTP sink locally
 ```
+
+`tests/e2e-live.sh` performs a real install, `init`, and `start` of MolnOS Core against a throwaway local instance, signs in through a captured magic-link email, creates the documented deploy-agent role and service account, and runs the full apply matrix against it. It needs the `molnos` CLI, `node`, `curl` and `jq`, writes everything to a temp dir that is removed on success, and deletes the service account and role it created. Set `E2E_HTTP_PORT` / `E2E_SMTP_PORT` to move off the default ports.
 
 ## License
 
