@@ -23,7 +23,11 @@ molnos roles create '{
   "permissions": [
     "iac.config.get", "iac.config.create",
     "contexts.context.create", "contexts.context.get",
-    "contexts.context.delete", "contexts.context.delete-resources"
+    "contexts.context.update", "contexts.context.delete",
+    "contexts.context.delete-resources",
+    "sites.project.create", "sites.project.update",
+    "sites.project.list", "sites.project.delete",
+    "functions.function.get", "applications.application.list"
   ]
 }'
 molnos service-accounts create ci-deploy "GitHub Actions deploy" deploy-agent
@@ -36,7 +40,11 @@ curl -X POST https://core.example.com/identity/roles -H "Authorization: Bearer $
   "permissions": [
     "iac.config.get", "iac.config.create",
     "contexts.context.create", "contexts.context.get",
-    "contexts.context.delete", "contexts.context.delete-resources"
+    "contexts.context.update", "contexts.context.delete",
+    "contexts.context.delete-resources",
+    "sites.project.create", "sites.project.update",
+    "sites.project.list", "sites.project.delete",
+    "functions.function.get", "applications.application.list"
   ]
 }'
 curl -X POST https://core.example.com/identity/service-accounts -H "Authorization: Bearer $MOLNOS_TOKEN" -H 'Content-Type: application/json' -d '{
@@ -46,7 +54,7 @@ curl -X POST https://core.example.com/identity/service-accounts -H "Authorizatio
 }'
 ```
 
-The response contains the `apiKey` **once**. Save it as `MOLNOS_SERVICE_ACCOUNT_KEY` in your repository secrets. Extend the role with the permissions your `molnos.json` needs — one create permission per resource family you deploy.
+The response contains the `apiKey` **once**. Save it as `MOLNOS_SERVICE_ACCOUNT_KEY` in your repository secrets. Extend the role with the permissions your `molnos.json` needs — one create/update permission per resource family you deploy. Note: `prune` additionally calls `functions.function.get` and `applications.application.list` unconditionally, and then needs `delete` on each resource family in the `molnos.json`. If a prune fails with HTTP `500` and `"code":"INTERNAL_ERROR"`, the role is missing one of these.
 
 > [!TIP]
 > Run `command: validate-local` on pull requests: no credentials needed, and nothing can touch your instance. One caveat: despite the name, the first run still fetches the published JSON Schema (`https://schemas.molnos.cloud/schema-iac-v2.json`) once before validating offline against it (cached at `~/.molnos/cache/schema-iac-v2.json` after that). On a network-restricted runner the first validation can fail unless the schema is pre-seeded or cached by a previous run.
