@@ -61,11 +61,11 @@ teardown_stub() { rm -rf "$CASE_DIR"; }
 # npm method: installs the requested version and puts the global bin on PATH.
 setup_stub
 env PATH="$STUB_BIN:/usr/bin:/bin" STUB_LOG="$LOG" STUB_PREFIX="$STUB_PREFIX" \
-    INSTALL_METHOD=npm CLI_VERSION=2.0.23 GITHUB_PATH="$GITHUB_PATH" \
+    INSTALL_METHOD=npm CLI_VERSION=2.8.1 GITHUB_PATH="$GITHUB_PATH" \
     sh "$ROOT/scripts/install-cli.sh" >"$LOG.out" 2>&1
 check_npm=$?
 check 'npm install succeeds (stubbed)' 0 "$check_npm"
-expect_grep 'npm called with pinned version' 'install -g molnos-cli@2.0.23' "$LOG.npm-args"
+expect_grep 'npm called with pinned version' 'install -g molnos@2.8.1' "$LOG.npm-args"
 expect_grep 'global bin added to GITHUB_PATH' "$STUB_PREFIX/bin" "$GITHUB_PATH"
 expect_grep 'molnos version ran after install' '9.9.9-test' "$LOG.out"
 teardown_stub
