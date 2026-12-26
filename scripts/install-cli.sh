@@ -10,6 +10,15 @@ fail() { printf '::error::%s\n' "$1"; exit 1; }
 
 method="${INSTALL_METHOD:-npm}"
 
+# Puts DIR on PATH for this step and (inside GitHub Actions) for later steps.
+ensure_on_path() {
+  case ":$PATH:" in
+    *":$1:"*) ;;
+    *) export PATH="$1:$PATH"
+       if [ -n "${GITHUB_PATH:-}" ]; then printf '%s\n' "$1" >> "$GITHUB_PATH"; fi ;;
+  esac
+}
+
 case "$method" in
   npm)
     command -v npm >/dev/null 2>&1 || fail "npm not found — install Node.js or use install-method: script"
@@ -23,6 +32,8 @@ case "$method" in
         fail "npm install -g molnos-cli@${version} failed"
       fi
     fi
+    npm_bin="$(npm prefix -g 2>/dev/null)/bin"
+    [ -d "$npm_bin" ] && ensure_on_path "$npm_bin"
     ;;
   script)
     command -v curl >/dev/null 2>&1 || fail "curl not found"
@@ -44,7 +55,8 @@ case "$method" in
       printf '::warning::No cli-sha256 pinned — the downloaded CLI was not integrity-checked. Pin cli-sha256 to verify it.\n'
     fi
     chmod 755 "$dest"
-    printf '%s\n' "$dest_dir" >> "${GITHUB_PATH:?GITHUB_PATH is not set — are you running inside GitHub Actions?}"
+    # PATH changes via GITHUB_PATH only apply to later steps, so also fix this step
+    ensure_on_path "$dest_dir"
     ;;
   *)
     fail "Unknown install-method: '$method' (expected 'npm' or 'script')"

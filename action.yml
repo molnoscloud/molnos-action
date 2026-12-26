@@ -59,8 +59,7 @@ outputs:
 runs:
   using: 'composite'
   steps:
-    - id: install
-      name: Install molnos CLI
+    - name: Install molnos CLI
       shell: bash
       env:
         INSTALL_METHOD: ${{ inputs.install-method }}

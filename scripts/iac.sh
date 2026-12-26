@@ -101,7 +101,7 @@ if jq -e . "$out" >/dev/null 2>&1; then
   payload_success="$(jq -r 'if has("success") then .success else "absent" end' "$out")"
   if [ "$payload_success" = 'false' ]; then
     success=false
-    printf '::error::molnos iac apply reported success=false — inspect the per-resource errors in the payload (apply can answer 207 with a partial failure, which the CLI exits 0 for).\n'
+    printf '::error::molnos iac %s reported success:false — some or all resources failed (an apply with failures answers HTTP 207, which the CLI exits 0 for). Inspect the per-resource errors in the payload.\n' "$command"
   fi
 fi
 

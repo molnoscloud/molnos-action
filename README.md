@@ -155,7 +155,7 @@ Example — validate on pull requests, deploy on merge to `main`:
 ```bash
 shellcheck --shell=sh scripts/*.sh tests/*.sh
 ./tests/test-iac.sh       # offline; stubs the molnos CLI
-./tests/test-install.sh   # offline; error paths only
+./tests/test-install.sh   # offline; stubs npm/curl for the install paths
 ```
 
 The action is a composite of dependency-free POSIX `sh` scripts; the only runtime requirements on the runner are `sh`, `curl` (or `npm`), `jq` and — for the `script` install method — `sha256sum` or `shasum`. All are preinstalled on GitHub-hosted runners.
