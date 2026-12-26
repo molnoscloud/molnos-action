@@ -52,12 +52,13 @@ expect_no_file() { # expect_no_file <name> <path>
 }
 
 run_iac() { # run_iac <env assignments...> -- extra env for iac.sh
-  env PATH="$STUB_BIN:/usr/bin:/bin" \
+  # env -i: hermetic — never inherit credentials or MOLNOS_* from the caller's shell
+  env -i PATH="$STUB_BIN:/usr/bin:/bin" \
       STUB_LOG="$LOG" \
       GITHUB_OUTPUT="$GITHUB_OUTPUT" \
       RUNNER_TEMP="$CASE_DIR" \
       "$@" \
-      sh "$ROOT/scripts/iac.sh"
+      /bin/sh "$ROOT/scripts/iac.sh"
 }
 
 # ── 1. apply success ─────────────────────────────────────────────────────────
@@ -166,11 +167,11 @@ teardown
 
 # ── 11. lane defaults to mikro and is exported as MOLNOS_LANE ─────────────────
 setup
-env PATH="$STUB_BIN:/usr/bin:/bin" STUB_LOG="$LOG" \
+env -i PATH="$STUB_BIN:/usr/bin:/bin" STUB_LOG="$LOG" \
     GITHUB_OUTPUT="$GITHUB_OUTPUT" RUNNER_TEMP="$CASE_DIR" \
     COMMAND=validate-local FILE=molnos.json WORKING_DIR="$CASE_DIR" \
     STUB_STDOUT='{"valid":true}' STUB_STDERR='' STUB_EXIT=0 \
-    sh "$ROOT/scripts/iac.sh" >/dev/null 2>&1
+    /bin/sh "$ROOT/scripts/iac.sh" >/dev/null 2>&1
 check 'default lane exits 0' 0 "$?"
 expect_grep 'default lane is mikro' 'MOLNOS_LANE=mikro' "$LOG.env"
 expect_grep 'lane output written' 'lane=mikro' "$GITHUB_OUTPUT"
