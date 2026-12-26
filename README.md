@@ -1,16 +1,18 @@
 # `molnos` GitHub Action
 
-**Deploy to MolnOS in one step. Give it your `molnos.json` and it applies the whole configuration — sites, functions, schemas, everything declared in the file — using [`molnos iac apply`](https://github.com/molnoscloud/molnos-cli).**
+**Deploy to MolnOS in one step. Apply your `molnos.json` — sites, functions, schemas, everything declared in the file — with `molnos iac apply`.**
 
-Uses the [molnos CLI](https://github.com/molnoscloud/molnos-cli) under the hood and adds machine-readable output plus correct handling of partial failures for CI.
+Runs the [molnos CLI](https://github.com/molnoscloud/molnos-cli) under the hood. Adds machine-readable output, correct handling of partial failures, and least-surprise defaults for CI.
 
-_Note that you will need a `molnos.json` in your repository and a MolnOS instance the runner can reach (not `localhost:3000`, unless you are on a self-hosted runner in the same network). The action deploys everything declared in the file — a file with only a `sites` entry deploys only the site. And it can answer `207` with a partial failure while the CLI still exits `0`; this action inspects the payload and fails the job if anything failed (see "Partial failures" below)._
+> [!NOTE]
+> You need a `molnos.json` in the repository, and a MolnOS instance the runner can reach (not `localhost:3000`, unless you're on a self-hosted runner in the same network). It deploys everything declared in the file — a file with only a `sites` entry deploys only the site. And `molnos iac apply` can answer `207` while the CLI still exits `0`; this action inspects the payload and fails the job if the payload reports `success: false` (see [Partial failures](#partial-failures)).
 
-> **Status:** functional and tested, but not yet published to the GitHub Marketplace. Reference it by repository and tag/SHA until it is.
+> [!NOTE]
+> Functional and tested, but not yet on the GitHub Marketplace. Reference it by repository and tag or SHA until it is.
 
 ## Setup and usage
 
-There really is not that much to setup! Create a service account on your MolnOS instance, then store its key as a secret.
+Create a service account on your MolnOS instance, then store its key as a secret:
 
 ```bash
 molnos roles create '{
@@ -26,11 +28,12 @@ molnos roles create '{
 molnos service-accounts create ci-deploy "GitHub Actions deploy" deploy-agent
 ```
 
-The response contains the `apiKey` **once** — save it as `MOLNOS_SERVICE_ACCOUNT_KEY` in your repository secrets. Extend the role with the permissions your `molnos.json` needs (for example create permissions for each resource family you deploy).
+The response contains the `apiKey` **once**. Save it as `MOLNOS_SERVICE_ACCOUNT_KEY` in your repository secrets. Extend the role with the permissions your `molnos.json` needs — one create permission per resource family you deploy.
 
-A hot tip is to run `command: validate-local` on pull requests — it needs no credentials and cannot touch your instance. One nuance: despite the name, "local" isn't fully offline on the first run. The CLI fetches the published JSON Schema (`https://schemas.molnos.cloud/schema-iac-v2.json`) once, caches it at `~/.molnos/cache/schema-iac-v2.json`, and falls back to the cache if the fetch fails — so on a network-restricted runner the first validation can fail unless the schema is pre-seeded or a previous run cached it. Everything after the fetch is fully offline.
+> [!TIP]
+> Run `command: validate-local` on pull requests: no credentials needed, and nothing can touch your instance. One caveat: despite the name, the first run still fetches the published JSON Schema (`https://schemas.molnos.cloud/schema-iac-v2.json`) once before validating offline against it (cached at `~/.molnos/cache/schema-iac-v2.json` after that). On a network-restricted runner the first validation can fail unless the schema is pre-seeded or cached by a previous run.
 
-Minimal use-case where you want to just deploy on every push to main:
+Minimal use, deploying on every push to main:
 
 ```yml
 on:
@@ -44,7 +47,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: npm ci && npm run build   # whatever produces your dist/
+
+      - name: Build
+        run: npm ci && npm run build   # whatever produces your dist/
+
       - name: Deploy to MolnOS
         uses: molnoscloud/molnos-action@v0
         with:
@@ -76,17 +82,17 @@ A minimal `molnos.json` deploying a static site from `dist/`:
 }
 ```
 
-Site source directories are inlined by the CLI at apply time (dot-directories like `.git` and secret-looking files such as `.env*`, `*.pem`, `*.key` are skipped). Function `source` files are inlined the same way.
+Source directories are inlined by the CLI at apply time. Dot-directories like `.git` and secret-looking files (`.env*`, `*.pem`, `*.key`) are skipped. Function `source` files are inlined the same way.
 
-## Optional input arguments
+## Inputs
 
 ### `lane`
 
-`mikro` (default) or `node` — which MolnOS lane your instance runs on, exposed for clarity and consistency with MolnOS's own runtime terminology. Installation and the deploy itself are **identical either way**: the lane is a property of the machine booting Core, not of the deploy path, and the same bits are sent to your instance either way. Exported to the CLI as `MOLNOS_LANE`. Mikro is the recommended lane everywhere by default.
+`mikro` (default) or `node`. Informational — the deploy is identical either way. The lane belongs to the machine booting Core, not to the deploy path. Exported as `MOLNOS_LANE`. Mikro is MolnOS's recommended default everywhere.
 
 ### `command`
 
-What to run. One of `apply` (default), `diff`, `validate`, `validate-local`. `apply` applies the configuration, `diff` previews it without applying, `validate` validates server-side, `validate-local` validates against the published JSON Schema plus source-existence checks without credentials (see the caveat in "Setup and usage" — the first run still fetches the schema once over the network).
+One of `apply` (default), `diff`, `validate`, `validate-local`. `apply` applies the configuration. `diff` previews changes without applying. `validate` validates server-side. `validate-local` validates offline against the published JSON Schema plus source-existence checks, no credentials needed (first run still fetches the schema over the network — see the tip above).
 
 ### `file`
 
@@ -94,35 +100,37 @@ Path to the IaC file, relative to `working-directory`. Defaults to `molnos.json`
 
 ### `working-directory`
 
-Directory the CLI runs in, and where `file` and `source` paths resolve. Defaults to `.`.
+Where the CLI runs, and where `file` and `source` paths resolve from. Defaults to `.`.
 
 ### `api-url`
 
-Base URL of your MolnOS Core API, exported as `MOLNOS_API_URL` (e.g. `https://core.example.com`). Defaults to the CLI default, `http://localhost:3000` — on hosted runners you almost always want to set this.
+Base URL of your MolnOS Core API, exported as `MOLNOS_API_URL` (e.g. `https://core.example.com`). Defaults to `http://localhost:3000` — on hosted runners you almost always want to set this.
 
 ### `service-account-key`
 
-Service account key (`sa.<id>.<key>`), exported as `MOLNOS_SERVICE_ACCOUNT_KEY`. This is what you want for CI. Pass a secret, not a literal.
+Service account key (`sa.<id>.<key>`), exported as `MOLNOS_SERVICE_ACCOUNT_KEY`. What you want for CI. Pass a secret, not a literal.
 
 ### `token`
 
-Session token, exported as `MOLNOS_TOKEN`. Takes precedence over `service-account-key`. Prefer the service account for automation.
+Session token, exported as `MOLNOS_TOKEN`. Takes precedence over `service-account-key`. Prefer the service account.
 
 ### `prune`
 
-If `'true'`, appends `--prune` to `apply`: resources tracked in the context but absent from `molnos.json` get **deleted**. Defaults to `'false'`. Only valid with `command: apply`. Never default this on.
+`'true'` appends `--prune` to `apply`: resources tracked in the context but absent from `molnos.json` get deleted. Defaults to `'false'`. Only valid with `command: apply`. Never default this on.
 
 ### `install-method`
 
-How to install the molnos CLI: `script` (default; download the CLI directly from releases.molnos.cloud — dependable everywhere) or `npm` (`npm install -g molnos`; lets you pin `cli-version`, but note that Node managers such as Volta can hijack global installs, so this is best-effort). Note there is **no `molnos-cli` package** on the public registry — the CLI ships inside the `molnos` package (its bundled `bin/molnos` is the same byte-for-byte CLI as releases.molnos.cloud), and the package version is the release-bundle version, not the CLI's own version (e.g. `molnos@2.8.1` bundles CLI v2.0.23).
+How the CLI is installed. `script` (default) downloads the CLI directly from releases.molnos.cloud — dependable everywhere. `npm` runs `npm install -g molnos` instead, which lets you pin `cli-version` but is best-effort (Node managers like Volta can hijack global installs).
+
+Note there is **no `molnos-cli` package** on the public registry. The CLI ships inside the `molnos` package; its bundled `bin/molnos` is byte-for-byte the same CLI as releases.molnos.cloud. The npm version is the release-bundle version, not the CLI's own version — `molnos@2.8.1` bundles v2.0.23.
 
 ### `cli-version`
 
-npm only: the dist-tag or version of the `molnos` package to install. Defaults to `latest`. Pin it in production.
+npm only. Dist-tag or version of the `molnos` package to install. Defaults to `latest`. Pin it in production.
 
 ### `cli-sha256`
 
-script only: expected SHA-256 of the downloaded CLI. releases.molnos.cloud does not publish checksums, so pin this if you want integrity verification.
+script only. Expected SHA-256 of the downloaded CLI. releases.molnos.cloud publishes no checksums, so pin this if you want integrity verification.
 
 ## Outputs
 
@@ -132,15 +140,15 @@ script only: expected SHA-256 of the downloaded CLI. releases.molnos.cloud does 
 
 ### `result`
 
-The raw JSON payload the CLI printed (compact), e.g. `{"success":true,"results":[...]}`. Handy for inspecting per-resource outcomes.
+The raw JSON payload the CLI printed (compact), e.g. `{"success":true,"results":[...]}`. The per-resource story lives here.
 
 ### `lane`
 
-The lane this run targeted (`mikro` or `node`). Informational — the deploy is identical either way.
+The lane this run targeted. Informational — identical deploy either way.
 
 ## Partial failures
 
-`POST /iac/apply` may answer **`207`** with a structured result — some resources applied, some failed — and the CLI exits `0` for any 2xx. This action therefore checks the payload: if it carries `success: false`, the step fails the job and an annotation is emitted, even though the CLI exited `0`. Treat anything that is not `success: true` as a failed deploy and read the `result` output for per-resource errors.
+`POST /iac/apply` may answer `207` — some resources applied, some failed — and the CLI exits `0` for any 2xx. So this action reads the payload, not the exit code: `success: false` in the payload fails the step and emits an annotation, even though the CLI exited `0`. Treat anything other than `success: true` as a failed deploy, and read `result` for the per-resource errors.
 
 ## Example of how to use this action in a workflow
 
@@ -180,7 +188,7 @@ jobs:
 
 ## Testing and development
 
-The action is a composite of dependency-free POSIX `sh` scripts; the only runtime requirements on the runner are `sh`, `curl` (or `npm`), `jq` and — for the script install method — `sha256sum` or `shasum`. All are preinstalled on GitHub-hosted runners.
+The action is a composite of dependency-free POSIX `sh` scripts. The runner needs `sh`, `curl` (or `npm`), `jq`, and — for the script install method — `sha256sum` or `shasum`. All are preinstalled on GitHub-hosted runners.
 
 ```bash
 shellcheck --shell=sh scripts/*.sh tests/*.sh
