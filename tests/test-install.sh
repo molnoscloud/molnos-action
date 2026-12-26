@@ -88,7 +88,7 @@ esac
 
 # npm method fails cleanly (no network) when npm is not on PATH.
 EMPTY_BIN="$(mktemp -d)"
-out="$(env -i PATH="$EMPTY_BIN" /bin/sh "$ROOT/scripts/install-cli.sh" 2>&1)"
+out="$(env -i PATH="$EMPTY_BIN" INSTALL_METHOD=npm /bin/sh "$ROOT/scripts/install-cli.sh" 2>&1)"
 rmdir "$EMPTY_BIN"
 case "$out" in
   *"npm not found"*) pass 'npm path fails early without npm' ;;

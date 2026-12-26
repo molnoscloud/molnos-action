@@ -47,7 +47,9 @@ fi
 
 if [ -n "${API_URL:-}" ]; then
   export MOLNOS_API_URL="$API_URL"
-  printf 'Using MolnOS Core API: %s\n' "$MOLNOS_API_URL"
+  printf 'Using MolnOS Core API (from the api-url input): %s\n' "$MOLNOS_API_URL"
+elif [ -n "${MOLNOS_API_URL:-}" ]; then
+  printf 'Using MolnOS Core API (from the environment): %s\n' "$MOLNOS_API_URL"
 else
   printf 'No api-url set — the CLI default (http://localhost:3000) or configured api_url will be used.\n'
 fi
