@@ -143,7 +143,7 @@ Note there is **no `molnos-cli` package** on the public registry. The CLI ships 
 
 ### `cli-version`
 
-npm only. Dist-tag or version of the `molnos` package to install. Defaults to `latest`. Pin it in production.
+npm method only. Pins the `molnos` npm package version (the Core release, which bundles the CLI). Defaults to `latest`. With `script` there is no version selection — the CLI on releases.molnos.cloud is always the latest.
 
 ### `cli-sha256`
 
