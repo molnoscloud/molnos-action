@@ -1,14 +1,14 @@
 #!/bin/sh
 # Installs the molnos CLI for the current job.
 # Inputs (environment):
-#   INSTALL_METHOD  npm (default) | script
+#   INSTALL_METHOD  script (default) | npm
 #   CLI_VERSION     npm dist-tag or version, default 'latest'
 #   CLI_SHA256      script: optional expected SHA-256 of the download
 set -eu
 
 fail() { printf '::error::%s\n' "$1"; exit 1; }
 
-method="${INSTALL_METHOD:-npm}"
+method="${INSTALL_METHOD:-script}"
 
 # Puts DIR on PATH for this step and (inside GitHub Actions) for later steps.
 ensure_on_path() {
