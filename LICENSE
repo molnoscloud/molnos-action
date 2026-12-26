@@ -1,0 +1,85 @@
+MolnOS License
+
+Copyright (c) 2025-present Mikael Vesavuori
+
+PROPRIETARY SOFTWARE - NOT OPEN SOURCE
+
+================================================================================
+IMPORTANT NOTICE
+================================================================================
+
+This LICENSE file is a SUMMARY ONLY and does not constitute the complete legal
+agreement. The full agreement available at:
+
+    https://molnos.cloud/agreement
+
+governs your use of this software and supersedes any conflicting terms in this
+file. By using this software, you agree to be bound by the complete agreement.
+
+================================================================================
+LICENSE GRANT — FREE FOR EVERYONE
+================================================================================
+
+Subject to compliance with the full agreement at <https://molnos.cloud/agreement>,
+everyone is granted the following rights, free of charge:
+
+- Any natural person, and any organization of any size and any revenue level,
+  may use this software for any purpose — including commercial use and including
+  production — on their own infrastructure, free of charge.
+- Building your own products or services on MolnOS and hosting them for your own
+  customers is expressly permitted, free of charge.
+- There is no fee, no revenue limit, and no license key.
+- Free use comes with NO support of any kind, express or implied — no bug fixes
+  on demand, no assistance, no response-time commitments, no access to the
+  maintainer. The software is provided "as is" (see WARRANTY DISCLAIMER below).
+
+All users may:
+
+- Install and run the software on their own infrastructure, for any purpose
+- Use the software with no limits on purpose, scale, or revenue
+
+================================================================================
+RESTRICTIONS
+================================================================================
+
+You may NOT, without express written permission:
+
+- Reverse engineer, decompile, or disassemble this software, except where such
+  restriction is prohibited by applicable law
+- Distribute, sublicense, sell, lease, or transfer this software or any rights
+  to it
+- Remove, obscure, or modify any copyright, trademark, or license notices
+- Use this software to provide MolnOS itself as a hosted service or SaaS offering
+  to third parties, without express written permission. Building your own products
+  and services on MolnOS for your own customers is permitted.
+- Claim any right to the MolnOS name or the MolnOS logo
+
+================================================================================
+WARRANTY DISCLAIMER
+================================================================================
+
+THIS SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. THE ENTIRE RISK AS
+TO THE QUALITY AND PERFORMANCE OF THE SOFTWARE IS WITH YOU.
+
+================================================================================
+LIMITATION OF LIABILITY
+================================================================================
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+================================================================================
+CONTACT
+================================================================================
+
+For the complete terms:   <https://molnos.cloud/agreement>
+Community discussion:      <https://github.com/molnoscloud/molnos-community>
+Questions by email:        <support@molnos.cloud>
+General information:       <https://molnos.cloud>

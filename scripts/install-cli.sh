@@ -1,0 +1,55 @@
+#!/bin/sh
+# Installs the molnos CLI for the current job.
+# Inputs (environment):
+#   INSTALL_METHOD  npm (default) | script
+#   CLI_VERSION     npm dist-tag or version, default 'latest'
+#   CLI_SHA256      script: optional expected SHA-256 of the download
+set -eu
+
+fail() { printf '::error::%s\n' "$1"; exit 1; }
+
+method="${INSTALL_METHOD:-npm}"
+
+case "$method" in
+  npm)
+    command -v npm >/dev/null 2>&1 || fail "npm not found — install Node.js or use install-method: script"
+    version="${CLI_VERSION:-latest}"
+    printf 'Installing molnos-cli@%s via npm...\n' "$version"
+    if ! npm install -g "molnos-cli@${version}"; then
+      if command -v sudo >/dev/null 2>&1; then
+        printf 'Retrying global npm install with sudo...\n'
+        sudo npm install -g "molnos-cli@${version}" || fail "npm install -g molnos-cli@${version} failed"
+      else
+        fail "npm install -g molnos-cli@${version} failed"
+      fi
+    fi
+    ;;
+  script)
+    command -v curl >/dev/null 2>&1 || fail "curl not found"
+    dest_dir="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/molnos-action-bin"
+    dest="$dest_dir/molnos"
+    mkdir -p "$dest_dir"
+    printf 'Downloading the latest molnos CLI from releases.molnos.cloud...\n'
+    curl -fsSL --retry 3 --retry-delay 2 -o "$dest" https://releases.molnos.cloud/molnos || fail "download from releases.molnos.cloud failed"
+    if [ -n "${CLI_SHA256:-}" ]; then
+      printf 'Verifying SHA-256...\n'
+      if command -v sha256sum >/dev/null 2>&1; then
+        printf '%s  %s\n' "$CLI_SHA256" "$dest" | sha256sum -c - >/dev/null || fail "SHA-256 mismatch for downloaded CLI"
+      elif command -v shasum >/dev/null 2>&1; then
+        printf '%s  %s\n' "$CLI_SHA256" "$dest" | shasum -a 256 -c - >/dev/null || fail "SHA-256 mismatch for downloaded CLI"
+      else
+        fail "no sha256sum or shasum available to verify cli-sha256"
+      fi
+    else
+      printf '::warning::No cli-sha256 pinned — the downloaded CLI was not integrity-checked. Pin cli-sha256 to verify it.\n'
+    fi
+    chmod 755 "$dest"
+    printf '%s\n' "$dest_dir" >> "${GITHUB_PATH:?GITHUB_PATH is not set — are you running inside GitHub Actions?}"
+    ;;
+  *)
+    fail "Unknown install-method: '$method' (expected 'npm' or 'script')"
+    ;;
+esac
+
+command -v molnos >/dev/null 2>&1 || fail "molnos is not on PATH after installation"
+molnos version || true

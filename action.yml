@@ -1,0 +1,82 @@
+name: 'Deploy to MolnOS'
+description: 'Deploy to MolnOS with declarative IaC (molnos iac apply) — sites, functions, schemas and more — via the molnos CLI.'
+author: 'MolnOS'
+
+branding:
+  icon: 'upload-cloud'
+  color: 'blue'
+
+inputs:
+  command:
+    description: "What to run: 'apply' (default) applies configuration, 'diff' previews changes without applying, 'validate' validates server-side, 'validate-local' validates offline against the published JSON Schema (no credentials needed)."
+    required: false
+    default: 'apply'
+  file:
+    description: 'Path to the IaC file, relative to working-directory.'
+    required: false
+    default: 'molnos.json'
+  working-directory:
+    description: 'Directory to run the molnos CLI in (the IaC file is resolved relative to it).'
+    required: false
+    default: '.'
+  api-url:
+    description: 'Base URL of your MolnOS Core API (MOLNOS_API_URL), e.g. https://core.example.com. Defaults to the CLI default (http://localhost:3000) — on hosted runners you almost always want to set this.'
+    required: false
+    default: ''
+  service-account-key:
+    description: 'Service account key (sa.<id>.<key>) used as MOLNOS_SERVICE_ACCOUNT_KEY. Recommended for CI. Pass a secret, never a literal. Required for apply/diff/validate unless token is set or the environment provides credentials.'
+    required: false
+    default: ''
+  token:
+    description: 'Session token used as MOLNOS_TOKEN. Takes precedence over service-account-key. Prefer service-account-key for automation.'
+    required: false
+    default: ''
+  prune:
+    description: "Apply only: delete resources tracked in the context that are NOT present in the IaC file (molnos iac apply --prune). 'true' or 'false'."
+    required: false
+    default: 'false'
+  install-method:
+    description: "How to install the molnos CLI: 'npm' (npm install -g molnos-cli, default, supports cli-version) or 'script' (downloads the latest CLI from releases.molnos.cloud)."
+    required: false
+    default: 'npm'
+  cli-version:
+    description: "npm: version to install molnos-cli at, e.g. '2.0.23' or 'latest'. Ignored when install-method is 'script'."
+    required: false
+    default: 'latest'
+  cli-sha256:
+    description: "script: expected SHA-256 of the downloaded CLI (releases.molnos.cloud does not publish checksums; pin this if you want integrity verification)."
+    required: false
+    default: ''
+
+outputs:
+  success:
+    description: "'true' when the command succeeded AND the response payload did not carry success:false (IaC apply can answer 207 with per-resource errors; the CLI exits 0 there)."
+    value: ${{ steps.iac.outputs.success }}
+  result:
+    description: 'The raw JSON payload the CLI printed (compact). Inspect per-resource errors under .errors / .results for apply.'
+    value: ${{ steps.iac.outputs.result }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: install
+      name: Install molnos CLI
+      shell: bash
+      env:
+        INSTALL_METHOD: ${{ inputs.install-method }}
+        CLI_VERSION: ${{ inputs.cli-version }}
+        CLI_SHA256: ${{ inputs.cli-sha256 }}
+      run: "$GITHUB_ACTION_PATH/scripts/install-cli.sh"
+
+    - id: iac
+      name: molnos iac
+      shell: bash
+      env:
+        COMMAND: ${{ inputs.command }}
+        FILE: ${{ inputs.file }}
+        WORKING_DIR: ${{ inputs.working-directory }}
+        PRUNE: ${{ inputs.prune }}
+        API_URL: ${{ inputs.api-url }}
+        SERVICE_ACCOUNT_KEY: ${{ inputs.service-account-key }}
+        TOKEN: ${{ inputs.token }}
+      run: "$GITHUB_ACTION_PATH/scripts/iac.sh"

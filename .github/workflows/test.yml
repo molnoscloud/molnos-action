@@ -1,0 +1,27 @@
+name: Test
+
+permissions: read-all
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Syntax
+        run: sh -n scripts/install-cli.sh && sh -n scripts/iac.sh && sh -n tests/*.sh
+
+      - name: shellcheck
+        run: shellcheck --shell=sh scripts/*.sh tests/*.sh
+
+      - name: Tests (offline)
+        run: ./tests/test-iac.sh && ./tests/test-install.sh

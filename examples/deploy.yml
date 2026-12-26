@@ -1,0 +1,30 @@
+# Example: deploy a static site to MolnOS on every push to main.
+# Copy to your repository, set MOLNOS_SERVICE_ACCOUNT_KEY as a secret,
+# and point api-url at your MolnOS Core instance.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions: read-all
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: npm ci && npm run build
+
+      - name: Deploy to MolnOS
+        id: deploy
+        uses: molnoscloud/molnos-action@v1
+        with:
+          api-url: https://core.example.com
+          service-account-key: ${{ secrets.MOLNOS_SERVICE_ACCOUNT_KEY }}
+
+      # Available because the step publishes outputs:
+      # - name: Report
+      #   run: echo "success=${{ steps.deploy.outputs.success }}"
