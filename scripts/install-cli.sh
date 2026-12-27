@@ -24,9 +24,6 @@ case "$method" in
     command -v npm >/dev/null 2>&1 || fail "npm not found — install Node.js or use install-method: script"
     version="${CLI_VERSION:-latest}"
     # NOTE: on npm the CLI ships inside the 'molnos' package (bin/molnos).
-    # There is no 'molnos-cli' package on the public registry. The npm
-    # package version is the release bundle version, not the CLI's own
-    # version (at the time of writing, molnos@2.8.1 bundles CLI v2.0.23).
     printf 'Installing molnos@%s via npm...\n' "$version"
     if ! npm install -g "molnos@${version}"; then
       if command -v sudo >/dev/null 2>&1; then

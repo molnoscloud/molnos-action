@@ -147,8 +147,6 @@ Session token, exported as `MOLNOS_TOKEN`. Takes precedence over `service-accoun
 
 How the CLI is installed. `script` (default) downloads the CLI directly from releases.molnos.cloud — dependable everywhere. `npm` runs `npm install -g molnos` instead, which lets you pin `cli-version` but is best-effort (Node managers like Volta can hijack global installs).
 
-Note there is **no `molnos-cli` package** on the public registry. The CLI ships inside the `molnos` package; its bundled `bin/molnos` is byte-for-byte the same CLI as releases.molnos.cloud. The npm version is the release-bundle version, not the CLI's own version — `molnos@2.8.1` bundles v2.0.23.
-
 ### `cli-version`
 
 npm method only. Pins the `molnos` npm package version (the Core release, which bundles the CLI). Defaults to `latest`. With `script` there is no version selection — the CLI on releases.molnos.cloud is always the latest.
